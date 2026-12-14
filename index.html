@@ -2267,9 +2267,10 @@ body.laser-on, body.laser-on * { cursor: none !important; }
 
           <div class="dt-chart-box">
             <div class="dt-chart-head">
-              <span>ГРАФІК БАЛАНСУ ПОТУЖНОСТІ (МВт · 45 с)</span>
+              <span>БАЛАНС ПОТУЖНОСТІ (МВт · 45 с)</span>
               <div class="dt-legend">
-                <span><i style="background:#38bdf8;"></i>ВДЕ</span>
+                <span><i style="background:#fbbf24;"></i>СЕС</span>
+                <span><i style="background:#38bdf8;"></i>ВЕС</span>
                 <span><i style="background:#f26b21;"></i>ГТУ</span>
                 <span><i style="background:#4ade80;"></i>Разом</span>
                 <span><i style="background:#f8fafc; border-top:2px dashed #f8fafc; height:0;"></i>Споживання</span>
@@ -3629,7 +3630,7 @@ body.laser-on, body.laser-on * { cursor: none !important; }
 
     const MAX_PTS = 150;
     const hist = [];
-    for (let i = 0; i < MAX_PTS; i += 1) hist.push({ ren: 80, gtu: 5, total: 85, load: 85 });
+    for (let i = 0; i < MAX_PTS; i += 1) hist.push({ solar: 46, wind: 38, gtu: 3, total: 87, load: 87 });
 
     function applySun(key) {
       sunKey = key;
@@ -3715,21 +3716,36 @@ body.laser-on, body.laser-on * { cursor: none !important; }
         cCtx.fillText(String(val), padL - 7, y);
       });
 
-      // Filled area for Renewables (Solar + Wind)
+      // Soft filled area + curve for Solar (СЕС)
       cCtx.beginPath();
       hist.forEach((p, i) => {
-        const x = toX(i), y = toY(p.ren);
+        const x = toX(i), y = toY(p.solar);
         if (i === 0) cCtx.moveTo(x, y); else cCtx.lineTo(x, y);
       });
       cCtx.lineTo(toX(MAX_PTS - 1), toY(0));
       cCtx.lineTo(toX(0), toY(0));
       cCtx.closePath();
-      cCtx.fillStyle = 'rgba(56, 189, 248, 0.22)';
+      cCtx.fillStyle = 'rgba(251, 191, 36, 0.14)';
       cCtx.fill();
 
-      // Renewables line
       cCtx.beginPath();
-      hist.forEach((p, i) => { const x = toX(i), y = toY(p.ren); if (i === 0) cCtx.moveTo(x, y); else cCtx.lineTo(x, y); });
+      hist.forEach((p, i) => { const x = toX(i), y = toY(p.solar); if (i === 0) cCtx.moveTo(x, y); else cCtx.lineTo(x, y); });
+      cCtx.strokeStyle = '#fbbf24'; cCtx.lineWidth = 2.2; cCtx.stroke();
+
+      // Soft filled area + curve for Wind (ВЕС)
+      cCtx.beginPath();
+      hist.forEach((p, i) => {
+        const x = toX(i), y = toY(p.wind);
+        if (i === 0) cCtx.moveTo(x, y); else cCtx.lineTo(x, y);
+      });
+      cCtx.lineTo(toX(MAX_PTS - 1), toY(0));
+      cCtx.lineTo(toX(0), toY(0));
+      cCtx.closePath();
+      cCtx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+      cCtx.fill();
+
+      cCtx.beginPath();
+      hist.forEach((p, i) => { const x = toX(i), y = toY(p.wind); if (i === 0) cCtx.moveTo(x, y); else cCtx.lineTo(x, y); });
       cCtx.strokeStyle = '#38bdf8'; cCtx.lineWidth = 2.2; cCtx.stroke();
 
       // GTU output line
@@ -3874,7 +3890,7 @@ body.laser-on, body.laser-on * { cursor: none !important; }
       sampleAcc += dt;
       if (sampleAcc >= 0.25) {
         sampleAcc = 0;
-        hist.push({ ren: renMW, gtu: gtuActual, total: totalMW, load: loadMW });
+        hist.push({ solar: solarMW, wind: windMW, gtu: gtuActual, total: totalMW, load: loadMW });
         if (hist.length > MAX_PTS) hist.shift();
       }
       drawChart();
